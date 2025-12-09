@@ -1,0 +1,22 @@
+Yes—you can remove (revoke) SECADM in Db2 LUW, but with two important rules:
+
+Only a user who already has SECADM can revoke SECADM (and other top-level authorities like DBADM/ACCESSCTRL/DATAACCESS). 
+IBM
+
+The database must always have at least one USER with SECADM. Db2 will block your REVOKE if it would leave the database with zero SECADM users (SQLSTATE 42523). 
+IBM
+
+How to do it
+-- See who currently has SECADM
+SELECT grantee, granteetype
+FROM syscat.dbAuth
+WHERE secadm = 'Y';
+
+-- Revoke SECADM from a user (or GROUP/ROLE)
+REVOKE SECADM ON DATABASE FROM USER someuser;
+-- or: REVOKE SECADM ON DATABASE FROM GROUP somegroup;
+-- or: REVOKE SECADM ON DATABASE FROM ROLE somerole;
+
+
+Tip: before revoking, grant SECADM to another admin account so you don’t hit the “must have at least one SECADM” rule.
+References: IBM Db2 docs on REVOKE (database authorities) and on who can revoke authorities.
